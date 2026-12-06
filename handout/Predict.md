@@ -15,6 +15,6 @@ Little's Law is the only tool you need:
 
 ```
 Server capacity:   5 workers / 0.05 = 100 req/s
-Per user:          1 / (1.0 + 0.05) = 0.952 req/s
-Users at the knee: __________
+Per user:          1 / (1.0 + 0.05) = 0.952 req/s (L = 1 user, W = 1.05 time, and λ = L / W)
+Users at the knee: 100 / 0.952 = 105 users
 ```
