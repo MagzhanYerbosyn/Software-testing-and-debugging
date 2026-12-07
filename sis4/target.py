@@ -36,6 +36,6 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     print("listening on http://127.0.0.1:8000")
-    print(f"capacity: {WORKERS} / {WORK_SECONDS} s = "
-          f"{int(WORKERS / WORK_SECONDS)} requests per second")
+    print(f"capacity: {WORKERS} / {0.065} s = "
+          f"{int(WORKERS / 0.065)} requests per second")
     ThreadingHTTPServer(("127.0.0.1", 8000), Handler).serve_forever()
