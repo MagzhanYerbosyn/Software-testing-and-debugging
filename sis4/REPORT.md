@@ -33,3 +33,27 @@ Aggregated row from `results/users_N_stats.csv` (all endpoints combined). Respon
 | 150 users  | 136.05             | 80  | 220 | 280 | 0% (0 / 15624) |
 | 200 users  | 144.37             | 380 | 540 | 630 | 0% (0 / 16291) |
 | 250 users  | 145.55             | 710 | 880 | 960 | 0% (0 / 16130) |
+
+## A prediction, and an explanation of the gap
+
+|             | Predicted   | Actual                   |
+| ----------- | ----------- | ------------------------ |
+| Capacity    | 153.8 req/s | ~145 req/s               |
+| Per user    | 0.939 req/s | 46.68 / 50 = 0.934 req/s |
+| At the knee | ~164        | ~155                     |
+
+- at 100 users: p95 is 210ms (<300ms), p99 is 210ms (<500ms), error rate 0% (<1%)
+- from 150 to 250 users, p50 latency goes from 80 ms to 710 ms, which means requests are waiting in a queue rather than being served faster.
+
+## One conclusion
+
+### Where is the knee
+
+Near 150 users, close to 155 users. Before 150 users (under the knee), they do not stay in a queue, after 150 users do
+
+### What would you investigate next if this were a real system?
+
+- check cpu usage
+- look at /search, so slow searches hold workers that fast requests are waiting for
+- check when a system is overloaded, because no error rate appeared
+- restest after each fix
