@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, expect, it, vi } from 'vitest'
@@ -100,4 +100,24 @@ it('mistakes mode shows only mistakes and keeps its list while you answer', asyn
   expect(screen.getByText('Prompt bad')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Finish' }))
   expect(screen.getByRole('heading', { name: 'You scored 1 of 1' })).toBeInTheDocument()
+})
+
+it('a revealed answer must be scored before moving on, so points are not lost', async () => {
+  show('/practice?topic=api', [open('o')])
+  await userEvent.click(await screen.findByRole('button', { name: 'Show model answer' }))
+  expect(screen.queryByRole('button', { name: /Finish|Skip/ })).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'Save score' }))
+  expect(screen.getByRole('button', { name: 'Finish' })).toBeInTheDocument()
+})
+
+it('a slow failure is not reported when a later save already sent the result', async () => {
+  let failFirst = () => {}
+  vi.mocked(api.saveAttempts).mockImplementationOnce(() => new Promise((_, reject) => { failFirst = () => reject(new Error('timeout')) }))
+  show('/practice?topic=api', [mcq('q'), mcq('q')])
+  await userEvent.click(await screen.findByRole('button', { name: /q w/ }))
+  await userEvent.click(screen.getByRole('button', { name: 'Next question' }))
+  await userEvent.click(screen.getByRole('button', { name: /q w/ }))
+  expect(await screen.findByText('Saved')).toBeInTheDocument()
+  await act(async () => failFirst())
+  expect(screen.queryByText(/Could not save/)).toBeNull()
 })

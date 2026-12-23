@@ -140,16 +140,18 @@ function Answering({ exam, items, onChange, onFinish }: AnsweringProps) {
   const [left, setLeft] = useState(() => remainingMs(exam, Date.now()))
   const [confirming, setConfirming] = useState(false)
 
+  // Depends on the deadline only: restarting the timer on every keystroke would stop the clock.
+  const { deadline } = exam
   // Always read the clock against the fixed deadline, so sleeping or throttled tabs gain no time.
   useEffect(() => {
-    const tick = () => setLeft(remainingMs(exam, Date.now()))
+    const tick = () => setLeft(remainingMs({ deadline }, Date.now()))
     const timer = setInterval(tick, 1000)
     document.addEventListener('visibilitychange', tick)
     return () => {
       clearInterval(timer)
       document.removeEventListener('visibilitychange', tick)
     }
-  }, [exam])
+  }, [deadline])
 
   useEffect(() => {
     if (left === 0) onFinish()

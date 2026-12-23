@@ -104,9 +104,12 @@ function Item({ question, last, onNext, onScored }: ItemProps) {
           onScore={finish}
         />
       )}
-      <button className={score === null ? '' : 'primary'} onClick={onNext}>
-        {last ? 'Finish' : score === null ? 'Skip' : 'Next question'}
-      </button>
+      {/* Once the model answer is shown, the score has to be saved before moving on. */}
+      {(score !== null || !reveal) && (
+        <button className={score === null ? '' : 'primary'} onClick={onNext}>
+          {last ? 'Finish' : score === null ? 'Skip' : 'Next question'}
+        </button>
+      )}
     </>
   )
 }

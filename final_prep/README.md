@@ -31,10 +31,11 @@ The secret key bypasses all access rules. Keep it in `.env.local`, and never add
 
 ### 3. Vercel
 
-1. Push the repository to GitHub and import it at [vercel.com](https://vercel.com).
-2. Set **Root Directory** to `final_prep`.
-3. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as environment variables, then deploy.
-4. In Supabase, under **Authentication > URL Configuration**, set the Site URL to the live address and add `http://localhost:5173` to the redirect URLs.
+1. Push the repository to GitHub. Commit files by name and avoid `git add -A` in the parent folder: it would add `endterm/`, which holds the exam answers, and the lecture slides.
+2. Import the repository at [vercel.com](https://vercel.com).
+3. Set **Root Directory** to `final_prep`.
+4. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as environment variables, then deploy.
+5. In Supabase, under **Authentication > URL Configuration**, set the Site URL to the live address and add `http://localhost:5173` to the redirect URLs.
 
 Anyone with the link and a Google account can sign in.
 
@@ -51,7 +52,12 @@ npm run content -- publish design   # shows one topic
 npm run content -- publish all
 ```
 
-To fix a question, edit its JSON file and import again. Published questions stay published, and nobody loses results. Keep a backup of `content/`, because git does not have one.
+To fix a question, edit it, then run `review` and `import` again. Published questions stay published, and nobody loses results.
+
+- **New questions** (ids starting with `w`): edit `content/src/week-NN.txt`, then run `python3 content/src/build.py`. That rebuilds every `content/week-NN.json`, so do not edit those files by hand.
+- **Original questions** (ids starting with `exam`): edit the exam file and run `parse`, which overwrites `content/exam.json`.
+
+Keep a backup of `content/`, because git does not have one.
 
 ## If the site cannot load questions
 

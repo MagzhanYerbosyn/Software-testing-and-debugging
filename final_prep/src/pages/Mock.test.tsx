@@ -165,3 +165,18 @@ it('unreadable stored data is ignored', async () => {
   await show()
   expect(screen.getByRole('button', { name: 'Start mock exam' })).toBeInTheDocument()
 })
+
+it('typing without a pause neither stops the clock nor extends the exam', async () => {
+  await show([open('o1')])
+  click('Start mock exam')
+  const typeFor = (ms: number) => {
+    for (let t = 0; t < ms && screen.queryByRole('timer'); t += 500) {
+      type(`text ${t} ${Date.now()}`)
+      act(() => vi.advanceTimersByTime(500))
+    }
+  }
+  typeFor(10 * MINUTE)
+  expect(screen.getByRole('timer')).toHaveTextContent('50:00')
+  typeFor(50 * MINUTE)
+  expect(screen.queryByRole('timer')).toBeNull()
+})

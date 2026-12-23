@@ -17,7 +17,8 @@ export function useSaver() {
     try {
       await saveAttempts(batch)
     } catch {
-      setStatus('error')
+      // A later save may already have sent this batch.
+      if (batch.some((a) => pending.current.includes(a))) setStatus('error')
       return false
     }
     const sent = new Set(batch.map((a) => a.id))

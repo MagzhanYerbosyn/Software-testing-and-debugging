@@ -30,7 +30,7 @@ export function createMock(questions: Question[], now: number, rng?: () => numbe
   }
 }
 
-export function remainingMs(state: MockState, now: number): number {
+export function remainingMs(state: Pick<MockState, 'deadline'>, now: number): number {
   return Math.max(0, state.deadline - now)
 }
 
