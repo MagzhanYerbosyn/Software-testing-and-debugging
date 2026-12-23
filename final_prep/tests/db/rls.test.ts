@@ -93,3 +93,10 @@ it('updating a question keeps its attempts', async () => {
   await as('service_role', null, upsert)
   expect(await as('authenticated', A, 'select id from attempts')).toHaveLength(1)
 })
+
+it('sending the same attempt twice stores it once', async () => {
+  const same = attempt(null).replace('gen_random_uuid()', `'${B}'`) + ' on conflict (id) do nothing'
+  await as('authenticated', A, same)
+  await as('authenticated', A, same)
+  expect(await as('authenticated', A, 'select id from attempts')).toHaveLength(1)
+})
