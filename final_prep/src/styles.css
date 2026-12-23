@@ -1,86 +1,53 @@
-:root {
-  color-scheme: light dark;
-  --bg: light-dark(#f7f8f6, #14181a);
-  --surface: light-dark(#ffffff, #1d2326);
-  --ink: light-dark(#1b2326, #e8ecea);
-  --muted: light-dark(#5a666a, #9fabae);
-  --line: light-dark(#d6dcd9, #364044);
-  --accent: light-dark(#1f5673, #8cc6e6);
-  --on-accent: light-dark(#ffffff, #10212b);
-  --right: light-dark(#1d6b3f, #7fd3a1);
-  --right-bg: light-dark(#e5f3ea, #17321f);
-  --wrong: light-dark(#a3301f, #f3a293);
-  --wrong-bg: light-dark(#fbe9e5, #3b1d18);
-  font: 1rem/1.6 system-ui, sans-serif;
-  color: var(--ink);
-  background: var(--bg);
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Onest Variable', system-ui, sans-serif;
+  --color-bg: light-dark(#f2f4f8, #0f141b);
+  --color-surface: light-dark(#ffffff, #18202a);
+  --color-ink: light-dark(#141b26, #e7ecf3);
+  --color-muted: light-dark(#536074, #9eabbc);
+  --color-line: light-dark(#d5dce6, #2d3947);
+  --color-todo: light-dark(#c5cedb, #3b4859);
+  --color-accent: light-dark(#2347c5, #a3baff);
+  --color-on-accent: light-dark(#ffffff, #0f1a3d);
+  --color-accent-soft: light-dark(#e6ecfd, #1e2b4e);
+  --color-pass: light-dark(#17733f, #6fd196);
+  --color-pass-soft: light-dark(#e3f4e9, #15301f);
+  --color-fail: light-dark(#b3261e, #ff9d93);
+  --color-fail-soft: light-dark(#fdeae8, #3d1a18);
 }
-* { box-sizing: border-box; }
-body { margin: 0; }
-main, .bar { max-width: 46rem; margin-inline: auto; padding-inline: 1rem; }
-main { padding-block: 1.5rem 4rem; }
-h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .75rem; text-wrap: balance; }
-a { color: var(--accent); }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-.site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; padding-block: .6rem; }
-.brand { font-weight: 700; }
-nav { display: flex; gap: 1rem; margin-right: auto; }
-nav a { text-decoration: none; padding-block: .35rem; border-bottom: 2px solid transparent; }
-nav a.active { border-color: currentColor; }
+@layer base {
+  :root { color-scheme: light dark; }
+  body { @apply bg-bg text-ink font-sans antialiased; }
+  h1 { @apply text-3xl font-bold tracking-tight text-balance; }
+  h2 { @apply text-xl font-semibold; }
+  button:not(:disabled) { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+}
 
-button { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: .6rem 1rem; min-height: 44px; cursor: pointer; }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-button.link { background: none; border: 0; padding: .35rem 0; color: var(--accent); text-decoration: underline; }
-select, textarea { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--muted); border-radius: 6px; padding: .5rem; }
+@layer components {
+  .btn { @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-5 py-2 font-medium hover:border-accent disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply border-accent bg-accent text-on-accent font-semibold hover:brightness-110; }
+  .text-link { @apply text-accent font-medium underline underline-offset-4; }
+  .panel { @apply rounded-xl border border-line bg-surface; }
 
-.muted { color: var(--muted); }
-.error { color: var(--wrong); }
-.notice, .sign-in { max-width: 34rem; margin: 12vh auto 0; padding: 1rem; }
+  /* Question text and answers come as Markdown, so they are styled by element. */
+  .markdown { overflow-wrap: anywhere; line-height: 1.6; }
+  .markdown > * + * { margin-top: 0.75rem; }
+  .markdown :is(ul, ol) { padding-left: 1.4rem; }
+  .markdown ul { list-style: disc; }
+  .markdown ol { list-style: decimal; }
+  .markdown li + li { margin-top: 0.35rem; }
+  .markdown li > :is(p, ul, ol) + * { margin-top: 0.5rem; }
+  .markdown pre { @apply overflow-x-auto rounded-lg border border-line bg-bg p-4 text-sm; }
+  .markdown :not(pre) > code { @apply rounded bg-accent-soft px-1 py-0.5 text-[0.9em]; }
+  .markdown .table-scroll { overflow-x: auto; }
+  .markdown table { font-variant-numeric: tabular-nums; font-size: 0.925rem; }
+  .markdown :is(th, td) { @apply border border-line px-3 py-1.5 text-left whitespace-nowrap; }
+  .markdown blockquote { @apply rounded-lg bg-bg px-4 py-3; }
+  .markdown blockquote p + p { margin-top: 0.5rem; }
 
-.topics { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
-.topics li + li { border-top: 1px solid var(--line); }
-.topics a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: .8rem 1rem; color: inherit; text-decoration: none; }
-.topics a:hover { color: var(--accent); }
-
-.question { margin-block: 1rem 1.25rem; }
-.options { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: .6rem; }
-.option { width: 100%; text-align: left; }
-.option:not(:disabled):hover, .option[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.option:disabled { cursor: default; color: inherit; }
-.option.right { background: var(--right-bg); border-color: var(--right); box-shadow: none; }
-.option.wrong { background: var(--wrong-bg); border-color: var(--wrong); box-shadow: none; }
-.tag { display: block; font-size: .85rem; font-weight: 600; }
-.right > .tag, .verdict.right strong { color: var(--right); }
-.wrong > .tag, .verdict.wrong strong { color: var(--wrong); }
-.verdict p, .option p { margin: 0; }
-
-.part { margin-block: 1rem; }
-.model-answer { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .75rem 1rem; }
-.eyebrow { margin: 0; font-weight: 600; color: var(--right); }
-.score { display: flex; align-items: center; gap: .6rem; font-weight: 600; }
-.answer { display: grid; gap: .35rem; font-weight: 600; margin-block: 1rem; }
-.answer textarea { font-weight: 400; width: 100%; resize: vertical; }
-
-.markdown { overflow-wrap: anywhere; }
-.markdown > :first-child { margin-top: 0; }
-.markdown > :last-child { margin-bottom: 0; }
-.markdown pre, .table-scroll { overflow-x: auto; }
-.markdown pre { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: .75rem; }
-code { font: .92em ui-monospace, monospace; }
-table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.table-scroll td, .table-scroll th { white-space: nowrap; }
-td, th { border: 1px solid var(--line); padding: .35rem .6rem; text-align: left; }
-
-.exam-bar { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: baseline; background: var(--bg); border-bottom: 1px solid var(--line); padding-block: .5rem; }
-.exam-bar h1, .exam-bar p { margin: 0; }
-[role='timer'] { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.exam { padding-left: 1.5rem; }
-.exam > li { padding-block: .5rem 1rem; }
-.exam > li + li { border-top: 1px solid var(--line); }
-button:disabled:not(.option) { opacity: .55; cursor: not-allowed; }
-h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
-.progress { width: 100%; }
-.progress td:first-child { white-space: normal; }
-meter { width: 5rem; }
+  /* Half filled: some points, but not all. */
+  .pip-partial { background: linear-gradient(to top, var(--color-pass) 50%, var(--color-todo) 50%); }
+}

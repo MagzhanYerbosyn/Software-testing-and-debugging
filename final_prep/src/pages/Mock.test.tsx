@@ -21,17 +21,28 @@ async function show(questions: Question[] = [mcq('m1'), mcq('m2'), open('o1')]) 
   render(<MemoryRouter><DataProvider><Mock /></DataProvider></MemoryRouter>)
   await waitFor(() => expect(screen.queryByText('Loading questions…')).toBeNull())
 }
+// Questions come in random order, one at a time.
+function goTo(prompt: string) {
+  for (const b of screen.getAllByRole('button', { name: /^Question \d+/ })) {
+    fireEvent.click(b)
+    if (screen.queryByText(`Prompt ${prompt}`)) return
+  }
+  throw new Error(`${prompt} is not in the exam`)
+}
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
 const type = (text: string) => fireEvent.change(screen.getByRole('textbox', { name: 'Your answer' }), { target: { value: text } })
 
 async function finishAll() {
   await show()
   click('Start mock exam')
+  goTo('m1')
   click(/m1 w/)
+  goTo('m2')
   click(/m2 x/)
+  goTo('o1')
   type('my answer')
   click('Finish exam')
-  fireEvent.change(screen.getByRole('combobox', { name: 'Points for part (a)' }), { target: { value: '3' } })
+  fireEvent.click(within(screen.getByRole('group', { name: 'Points for part (a)' })).getByRole('radio', { name: '3' }))
   click('Save score')
   click('See results')
 }
@@ -62,7 +73,9 @@ it('with no questions it cannot be started', async () => {
 it('shows no answers while answering, and choices can be changed', async () => {
   await show()
   click('Start mock exam')
+  goTo('m1')
   click(/m1 x/)
+  goTo('m1')
   click(/m1 w/)
   expect(screen.getByRole('button', { name: /m1 w/ })).toHaveAttribute('aria-pressed', 'true')
   expect(screen.queryByText(/Correct answer|Because m1|Model answer/)).toBeNull()
@@ -72,19 +85,23 @@ it('shows no answers while answering, and choices can be changed', async () => {
 it('coming back restores answers and the original deadline', async () => {
   await show()
   click('Start mock exam')
+  goTo('m1')
   click(/m1 w/)
+  goTo('o1')
   type('half an answer')
   cleanup()
   vi.setSystemTime(START + 20 * MINUTE)
   await show()
   expect(screen.getByRole('timer')).toHaveTextContent('40:00')
-  expect(screen.getByRole('button', { name: /m1 w/ })).toHaveAttribute('aria-pressed', 'true')
   expect(screen.getByRole('textbox')).toHaveValue('half an answer')
+  goTo('m1')
+  expect(screen.getByRole('button', { name: /m1 w/ })).toHaveAttribute('aria-pressed', 'true')
 })
 
 it('counts down and ends the exam at the deadline', async () => {
   await show()
   click('Start mock exam')
+  goTo('o1')
   type('mine')
   act(() => vi.advanceTimersByTime(59 * MINUTE))
   expect(screen.getByRole('timer')).toHaveTextContent('1:00')
@@ -104,6 +121,7 @@ it('waking after the deadline ends the exam', async () => {
 it('Finish asks first when questions are unanswered', async () => {
   await show()
   click('Start mock exam')
+  goTo('m1')
   click(/m1 w/)
   click('Finish exam')
   expect(screen.getByRole('alert')).toHaveTextContent('2 questions are unanswered')
@@ -117,7 +135,7 @@ it('Finish asks first when questions are unanswered', async () => {
 it('results wait until every written answer is scored; blank ones count as 0', async () => {
   await show([open('o1'), open('o2')])
   click('Start mock exam')
-  fireEvent.change(screen.getAllByRole('textbox')[0], { target: { value: 'mine' } })
+  type('mine')
   click('Finish exam')
   click('Finish anyway')
   expect(screen.getByText('You gave yourself 0 of 5')).toBeInTheDocument()
@@ -179,4 +197,36 @@ it('typing without a pause neither stops the clock nor extends the exam', async 
   expect(screen.getByRole('timer')).toHaveTextContent('50:00')
   typeFor(50 * MINUTE)
   expect(screen.queryByRole('timer')).toBeNull()
+})
+
+it('shows one question at a time, with Back and Next', async () => {
+  await show()
+  click('Start mock exam')
+  expect(screen.getAllByText(/^Prompt /)).toHaveLength(1)
+  expect(screen.getByText('Question 1 of 3')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
+  click('Next')
+  click('Next')
+  expect(screen.getByText('Question 3 of 3')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Next' })).toBeNull()
+  click('Back')
+  expect(screen.getByText('Question 2 of 3')).toBeInTheDocument()
+})
+
+it('the grid says which questions are answered', async () => {
+  await show([mcq('m1'), mcq('m2')])
+  click('Start mock exam')
+  goTo('m1')
+  click(/m1 w/)
+  expect(screen.getAllByRole('button', { name: /^Question \d, answered$/ })).toHaveLength(1)
+  expect(screen.getAllByRole('button', { name: /^Question \d, not answered$/ })).toHaveLength(1)
+})
+
+it('an exam started before the redesign still opens', async () => {
+  localStorage.setItem('mock:u1', JSON.stringify({
+    id: 'e5a1f3c0-0000-4000-8000-000000000000', deadline: START + MINUTE, questionIds: ['m1'],
+    optionOrders: { m1: [0, 1, 2, 3] }, choices: {}, texts: {}, selfScores: {}, phase: 'answering',
+  }))
+  await show()
+  expect(screen.getByText('Prompt m1')).toBeInTheDocument()
 })

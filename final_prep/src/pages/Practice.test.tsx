@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, expect, it, vi } from 'vitest'
@@ -22,6 +22,7 @@ function show(url: string, questions: Question[]) {
 }
 
 beforeEach(() => {
+  vi.stubGlobal('scrollTo', vi.fn())
   vi.clearAllMocks()
   vi.mocked(api.fetchTopics).mockResolvedValue([{ id: 'api', title: 'API testing', sort: 1 }])
   vi.mocked(api.fetchAttempts).mockResolvedValue([])
@@ -56,10 +57,10 @@ it('an open question hides the model answer, then saves the sum of part scores',
   expect(screen.queryByText('Model a of o')).toBeNull()
   await userEvent.click(screen.getByRole('button', { name: 'Show model answer' }))
   expect(screen.getByText('Model a of o')).toBeInTheDocument()
-  const a = screen.getByRole('combobox', { name: 'Points for part (a)' })
-  expect([...a.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['0', '1', '2', '3'])
-  await userEvent.selectOptions(a, '3')
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Points for part (b)' }), '1')
+  const a = within(screen.getByRole('group', { name: 'Points for part (a)' }))
+  expect(a.getAllByRole('radio').map((o) => (o as HTMLInputElement).value)).toEqual(['0', '1', '2', '3'])
+  await userEvent.click(a.getByRole('radio', { name: '3' }))
+  await userEvent.click(within(screen.getByRole('group', { name: 'Points for part (b)' })).getByRole('radio', { name: '1' }))
   await userEvent.click(screen.getByRole('button', { name: 'Save score' }))
   expect(api.saveAttempts).toHaveBeenCalledWith([expect.objectContaining({ question_id: 'o', earned: 4, possible: 5 })])
   expect(screen.queryByRole('button', { name: 'Save score' })).toBeNull()
@@ -120,4 +121,33 @@ it('a slow failure is not reported when a later save already sent the result', a
   expect(await screen.findByText('Saved')).toBeInTheDocument()
   await act(async () => failFirst())
   expect(screen.queryByText(/Could not save/)).toBeNull()
+})
+
+it('the strip records each result as you go', async () => {
+  show('/practice?topic=api', [mcq('q'), mcq('q')])
+  expect(await screen.findByRole('img', { name: '2 not answered' })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: /q x/ }))
+  expect(screen.getByRole('img', { name: '1 wrong, 1 not answered' })).toBeInTheDocument()
+})
+
+it('number keys choose the option shown in that place and Enter moves on', async () => {
+  show('/practice?topic=api', [mcq('q'), mcq('q')])
+  await screen.findByText('Prompt q')
+  await userEvent.keyboard('{Enter}')
+  expect(screen.getByText('Question 1 of 2')).toBeInTheDocument()
+  const place = screen.getAllByRole('listitem').findIndex((li) => li.textContent!.includes('q w'))
+  await userEvent.keyboard(String(place + 1))
+  expect(screen.getByRole('status', { name: 'Result' })).toHaveTextContent('Correct')
+  await userEvent.keyboard('4')
+  expect(api.saveAttempts).toHaveBeenCalledTimes(1)
+  await userEvent.keyboard('{Enter}')
+  expect(screen.getByText('Question 2 of 2')).toBeInTheDocument()
+})
+
+it('keys typed into a long answer stay in the answer', async () => {
+  show('/practice?topic=api', [open('o'), open('o')])
+  const box = await screen.findByRole('textbox', { name: 'Your answer' })
+  await userEvent.type(box, '1{Enter}2')
+  expect(box).toHaveValue('1\n2')
+  expect(screen.getByText('Question 1 of 2')).toBeInTheDocument()
 })

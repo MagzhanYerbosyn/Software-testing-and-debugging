@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router'
 import { beforeEach, expect, it, vi } from 'vitest'
 import App from './App'
 import * as api from './lib/api'
-import { mcq } from './lib/fixtures'
+import { attempt, mcq } from './lib/fixtures'
 import { supabase } from './lib/supabase'
 
 vi.mock('./lib/api')
@@ -46,10 +46,12 @@ it('signed-out visitors see only the sign-in page and nothing is fetched', async
   expect(api.fetchQuestions).not.toHaveBeenCalled()
 })
 
-it('signed-in users see topics with question counts', async () => {
+it('topic cards show coverage; empty topics are not links', async () => {
   session({ id: 'u1', email: 'a@example.com' })
   show()
-  expect(await screen.findByRole('link', { name: /API testing.*2 questions/ })).toHaveAttribute('href', '/practice?topic=api')
+  expect(await screen.findByRole('link', { name: /^API testing.*0 of 2 answered/ })).toHaveAttribute('href', '/practice?topic=api')
+  expect(screen.getByText('No questions yet')).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /Recap/ })).toBeNull()
 })
 
 it('a failed load explains itself and can be retried', async () => {
@@ -58,7 +60,7 @@ it('a failed load explains itself and can be retried', async () => {
   show()
   expect(await screen.findByRole('alert')).toHaveTextContent('Could not load the questions')
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
-  expect(await screen.findByRole('link', { name: /API testing/ })).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: /^API testing/ })).toBeInTheDocument()
 })
 
 it('the privacy page opens without signing in and loads no questions', async () => {
@@ -72,4 +74,13 @@ it('the sign-in page links to the privacy policy', async () => {
   session(null)
   show()
   expect(await screen.findByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/privacy')
+})
+
+it('home leads with the weakest topic and the mock exam', async () => {
+  session({ id: 'u1' })
+  vi.mocked(api.fetchAttempts).mockResolvedValue([attempt('q1', 0, 1, 1), attempt('q2', 1, 1, 1)])
+  show()
+  expect(await screen.findByRole('link', { name: /Weakest topic.*API testing.*50%/ })).toHaveAttribute('href', '/practice?topic=api')
+  expect(screen.getByRole('link', { name: /Take a mock exam/ })).toHaveAttribute('href', '/mock')
+  expect(screen.getByRole('img', { name: '1 correct, 1 wrong' })).toBeInTheDocument()
 })

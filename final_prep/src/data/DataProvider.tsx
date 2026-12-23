@@ -40,11 +40,11 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   if (failed)
     return (
-      <div role="alert" className="notice">
+      <div role="alert" className="mx-auto mt-24 max-w-xl px-5">
         <h1>Could not load the questions</h1>
-        <p>Check your connection. If it keeps happening, the free database may be paused, so tell whoever runs this site.</p>
+        <p className="my-5 text-muted">Check your connection. If it keeps happening, the free database may be paused, so tell whoever runs this site.</p>
         <button
-          className="primary"
+          className="btn btn-primary"
           onClick={() => {
             setFailed(false)
             setTries((n) => n + 1)
@@ -54,6 +54,6 @@ export function DataProvider({ children }: { children: ReactNode }) {
         </button>
       </div>
     )
-  if (!data) return <p className="notice">Loading questions…</p>
+  if (!data) return <p className="mt-24 text-center text-muted">Loading questions…</p>
   return <Context value={{ ...data, addAttempts }}>{children}</Context>
 }

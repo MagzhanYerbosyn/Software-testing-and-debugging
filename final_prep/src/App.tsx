@@ -20,7 +20,7 @@ export default function App() {
 
 function Gate() {
   const user = useUser()
-  if (user === undefined) return <p className="notice">Loading…</p>
+  if (user === undefined) return <p className="mt-24 text-center text-muted">Loading…</p>
   if (user === null) return <SignIn />
   return (
     // Keyed by user, so switching accounts never shows the previous person's results.

@@ -13,6 +13,8 @@ export type MockState = {
   texts: Record<string, string>
   selfScores: Record<string, number>
   phase: 'answering' | 'scoring' | 'done'
+  /** The question on screen, so a reload returns to it. */
+  current?: number
 }
 
 export function createMock(questions: Question[], now: number, rng?: () => number): MockState {
