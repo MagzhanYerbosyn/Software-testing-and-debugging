@@ -60,3 +60,16 @@ it('a failed load explains itself and can be retried', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
   expect(await screen.findByRole('link', { name: /API testing/ })).toBeInTheDocument()
 })
+
+it('the privacy page opens without signing in and loads no questions', async () => {
+  session(null)
+  render(<MemoryRouter initialEntries={['/privacy']}><App /></MemoryRouter>)
+  expect(await screen.findByRole('heading', { name: 'Privacy policy' })).toBeInTheDocument()
+  expect(api.fetchQuestions).not.toHaveBeenCalled()
+})
+
+it('the sign-in page links to the privacy policy', async () => {
+  session(null)
+  show()
+  expect(await screen.findByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/privacy')
+})

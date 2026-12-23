@@ -5,14 +5,16 @@ import { DataProvider } from './data/DataProvider'
 import Home from './pages/Home'
 import Mock from './pages/Mock'
 import Practice from './pages/Practice'
+import Privacy from './pages/Privacy'
 import Progress from './pages/Progress'
 import SignIn from './pages/SignIn'
 
 export default function App() {
   return (
-    <AuthProvider>
-      <Gate />
-    </AuthProvider>
+    <Routes>
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="*" element={<AuthProvider><Gate /></AuthProvider>} />
+    </Routes>
   )
 }
 
