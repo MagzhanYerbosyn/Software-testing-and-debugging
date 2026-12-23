@@ -24,7 +24,7 @@ dist-ssr
 *.sw?
 
 # Questions and answers never go into git
-content/
+/content/
 .env
 .env.*
 !.env.example
