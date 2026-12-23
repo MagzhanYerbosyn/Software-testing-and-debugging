@@ -3,7 +3,9 @@ import { AuthProvider, useUser } from './auth/AuthProvider'
 import Layout from './components/Layout'
 import { DataProvider } from './data/DataProvider'
 import Home from './pages/Home'
+import Mock from './pages/Mock'
 import Practice from './pages/Practice'
+import Progress from './pages/Progress'
 import SignIn from './pages/SignIn'
 
 export default function App() {
@@ -25,6 +27,8 @@ function Gate() {
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="practice" element={<Practice />} />
+          <Route path="mock" element={<Mock />} />
+          <Route path="progress" element={<Progress />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

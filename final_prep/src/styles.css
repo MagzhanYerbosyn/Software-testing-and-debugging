@@ -72,3 +72,15 @@ code { font: .92em ui-monospace, monospace; }
 table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .table-scroll td, .table-scroll th { white-space: nowrap; }
 td, th { border: 1px solid var(--line); padding: .35rem .6rem; text-align: left; }
+
+.exam-bar { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: baseline; background: var(--bg); border-bottom: 1px solid var(--line); padding-block: .5rem; }
+.exam-bar h1, .exam-bar p { margin: 0; }
+[role='timer'] { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.exam { padding-left: 1.5rem; }
+.exam > li { padding-block: .5rem 1rem; }
+.exam > li + li { border-top: 1px solid var(--line); }
+button:disabled:not(.option) { opacity: .55; cursor: not-allowed; }
+h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
+.progress { width: 100%; }
+.progress td:first-child { white-space: normal; }
+meter { width: 5rem; }

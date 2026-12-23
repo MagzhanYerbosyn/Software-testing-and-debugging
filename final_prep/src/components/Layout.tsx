@@ -11,6 +11,8 @@ export default function Layout() {
           <span className="brand">Testing Final Prep</span>
           <nav>
             <NavLink to="/" end>Topics</NavLink>
+            <NavLink to="/mock">Mock exam</NavLink>
+            <NavLink to="/progress">Progress</NavLink>
           </nav>
           <button className="link" title={user?.email} onClick={() => supabase.auth.signOut()}>Sign out</button>
         </div>

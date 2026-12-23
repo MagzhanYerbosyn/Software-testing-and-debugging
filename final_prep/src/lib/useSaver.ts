@@ -29,7 +29,8 @@ export function useSaver() {
 
   const save = useCallback(
     (attempts: NewAttempt[]) => {
-      pending.current = [...pending.current, ...attempts]
+      const known = new Set(pending.current.map((a) => a.id))
+      pending.current = [...pending.current, ...attempts.filter((a) => !known.has(a.id))]
       return flush()
     },
     [flush],
